@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Аудит{% endblock %}
+{% block content %}
+<h1>Журнал аудиту</h1>
+<p class="muted">Тригер <code>bm.trg_audit</code>.</p>
+{% if rows %}
+<div class="table-wrap">
+<table class="data">
+  <thead><tr><th>ID</th><th>Момент</th><th>Хто</th><th>Таблиця</th><th>Операція</th><th>Рядок</th><th>Зміни</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr><td>{{ r.id }}</td><td>{{ r.changed_at|fmt }}</td><td>{{ r.changed_by }}</td><td>{{ r.table_name }}</td>
+        <td><span class="badge {{ 's-expiring' if r.operation == 'UPDATE' else 's-expired' }}">{{ r.operation }}</span></td>
+        <td class="num">{{ r.row_id }}</td><td class="small">{{ r.changes }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}<p class="empty">Записів немає</p>{% endif %}
+{% endblock %}

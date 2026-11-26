@@ -1,0 +1,60 @@
+{% macro data_table(columns, rows, state_col=None, highlight=None, link_col=None, link_endpoint=None, delete_col=None) %}
+{% if rows %}
+<div class="table-wrap">
+<table class="data">
+  <thead><tr>
+    {% for c in columns %}<th>{{ c|label }}</th>{% endfor %}
+    {% if delete_col %}<th></th>{% endif %}
+  </tr></thead>
+  <tbody>
+  {% for r in rows %}
+    {% set rec = dict(zip(columns, r)) %}
+    <tr class="{{ 'warn' if highlight and rec[highlight] }}">
+      {% for c in columns %}
+        {% set v = r[loop.index0] %}
+        {% if c == state_col %}
+          <td><span class="badge s-{{ v }}">{{ v|fmt }}</span></td>
+        {% elif link_col and c == link_col %}
+          <td><a href="{{ url_for(link_endpoint, rid=v) }}">{{ v }}</a></td>
+        {% elif v is number and v is not boolean %}
+          <td class="num">{{ v|fmt }}</td>
+        {% else %}
+          <td>{{ v|fmt }}</td>
+        {% endif %}
+      {% endfor %}
+      {% if delete_col %}
+        <td><form method="post" action="{{ url_for('usage_delete', uid=rec[delete_col]) }}"
+                  onsubmit="return confirm('Видалити запис {{ rec[delete_col] }}?');">
+              <button class="link danger" title="Видалити помилковий запис">✕</button></form></td>
+      {% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted">Рядків: {{ rows|length }}</p>
+{% else %}
+<p class="empty">Немає даних</p>
+{% endif %}
+{% endmacro %}
+
+{% macro filters_form(filters) %}
+{% if filters %}
+<form class="filters" method="get">
+  {% for f in filters %}
+    <label>{{ f.label }}
+      {% if f.type == 'select' %}
+        <select name="{{ f.name }}">
+          {% for val, text in f.options %}
+            <option value="{{ val }}" {% if val|string == f.value|string %}selected{% endif %}>{{ text }}</option>
+          {% endfor %}
+        </select>
+      {% else %}
+        <input type="{{ f.type }}" name="{{ f.name }}" value="{{ f.value }}">
+      {% endif %}
+    </label>
+  {% endfor %}
+  <button type="submit">Показати</button>
+</form>
+{% endif %}
+{% endmacro %}

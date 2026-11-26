@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import data_table %}
+{% block title %}Огляд{% endblock %}
+{% block content %}
+<h1>Огляд складу</h1>
+<div class="kpis">
+  <div class="kpi"><div class="kpi-val">{{ kpi.materials }}</div><div class="kpi-lbl">активних матеріалів</div></div>
+  <div class="kpi"><div class="kpi-val">{{ kpi.batches }}</div><div class="kpi-lbl">партій із залишком</div></div>
+  <div class="kpi"><div class="kpi-val">{{ kpi.stock_value|fmt }}</div><div class="kpi-lbl">грн — вартість залишків</div></div>
+  <a class="kpi alert" href="{{ url_for('materials') }}"><div class="kpi-val">{{ kpi.low_stock }}</div><div class="kpi-lbl">нижче мінімуму</div></a>
+  <a class="kpi alert" href="{{ url_for('batches', state='expired') }}"><div class="kpi-val">{{ kpi.expired }}</div><div class="kpi-lbl">прострочених партій</div></a>
+  <a class="kpi warn" href="{{ url_for('batches', state='expiring') }}"><div class="kpi-val">{{ kpi.expiring }}</div><div class="kpi-lbl">спливають ≤ 30 днів</div></a>
+</div>
+
+<div class="grid2">
+  <section>
+    <h2>Потрібно дозамовити</h2>
+    {{ data_table(low[0], low[1]) }}
+  </section>
+  <section>
+    <h2>Терміни придатності</h2>
+    {{ data_table(exp[0], exp[1], state_col='state') }}
+  </section>
+</div>
+<section>
+  <h2>Останні операції видачі та списання</h2>
+  {{ data_table(last[0], last[1], state_col='usage_type') }}
+</section>
+{% endblock %}

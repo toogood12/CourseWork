@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}SQL-запити{% endblock %}
+{% block content %}
+<h1>Запити користувачів</h1>
+<p class="muted">Файл <code>sql/07_queries.sql</code>; виконання від імені обраної ролі.</p>
+<div class="query-list">
+  {% for b in blocks %}
+  <a class="card query" href="{{ url_for('query_run', code=b.code) }}">
+    <div class="q-code">{{ b.code }}</div>
+    <div>
+      <div class="q-title">{{ b.title }}</div>
+      <div class="muted">{{ b.question }}</div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

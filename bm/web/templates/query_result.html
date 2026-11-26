@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import data_table %}
+{% block title %}{{ block.code }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ block.code }}. {{ block.title }}</h1>
+  <form method="get" onchange="location.href='{{ url_for('queries_list') }}/' + this.q.value">
+    <select name="q">
+      {% for b in blocks %}<option value="{{ b.code }}" {% if b.code == block.code %}selected{% endif %}>{{ b.code }}. {{ b.title }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+{% if block.question %}<p class="question"><strong>Питання користувача:</strong> {{ block.question }}</p>{% endif %}
+<details open><summary>SQL</summary><pre class="sql">{{ block.sql }}</pre></details>
+{% if error %}
+  <div class="flash error">{{ error }}</div>
+{% else %}
+  <p class="muted">Виконано за {{ '%.1f'|format(ms) }} мс від імені ролі «{{ role_labels[current_role] }}»</p>
+  {{ data_table(columns, rows) }}
+{% endif %}
+{% endblock %}

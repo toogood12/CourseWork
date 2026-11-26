@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import data_table %}
+{% block title %}Видача матеріалу{% endblock %}
+{% block content %}
+<h1>Видача матеріалу на об'єкт</h1>
+<p class="muted">Функція <code>bm.issue_material</code>: розподіл по партіях за правилом FEFO.</p>
+<form method="post" class="card form">
+  <div class="row">
+    <label class="wide">Матеріал [залишки на складах]
+      <select name="material_id" required>
+        {% for id, n in materials %}<option value="{{ id }}" {% if form.get('material_id') == id|string %}selected{% endif %}>{{ n }}</option>{% endfor %}
+      </select></label>
+  </div>
+  <div class="row">
+    <label>Склад
+      <select name="warehouse_id">
+        {% for id, n in warehouses %}<option value="{{ id }}" {% if form.get('warehouse_id') == id|string %}selected{% endif %}>{{ n }}</option>{% endfor %}
+      </select></label>
+    <label>Об'єкт
+      <select name="site_id">
+        {% for id, n in sites %}<option value="{{ id }}" {% if form.get('site_id') == id|string %}selected{% endif %}>{{ n }}</option>{% endfor %}
+      </select></label>
+    <label>Кількість <input name="quantity" required inputmode="decimal" size="8" value="{{ form.get('quantity', '') }}"></label>
+    <label>Дата <input type="date" name="used_on" value="{{ form.get('used_on', today.isoformat()) }}"></label>
+    <label>Видав
+      <select name="issued_by">
+        {% for id, n in employees %}<option value="{{ id }}" {% if form.get('issued_by') == id|string %}selected{% endif %}>{{ n }}</option>{% endfor %}
+      </select></label>
+    <label>Примітка <input name="note" value="{{ form.get('note', '') }}"></label>
+  </div>
+  <button type="submit">Видати</button>
+</form>
+{% if result %}
+  <h2>Створені записи використання</h2>
+  {{ data_table(result[0], result[1]) }}
+{% endif %}
+{% endblock %}

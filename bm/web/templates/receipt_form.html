@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Нова накладна{% endblock %}
+{% block content %}
+<h1>Нова накладна (надходження)</h1>
+<p class="muted">Процедура <code>bm.register_receipt</code>: накладна і партії зберігаються разом або не зберігаються зовсім.</p>
+<form method="post" class="card form">
+  <div class="row">
+    <label>Постачальник
+      <select name="supplier_id" required>
+        {% for id, n in suppliers %}<option value="{{ id }}" {% if form.get('supplier_id') == id|string %}selected{% endif %}>{{ n }}</option>{% endfor %}
+      </select></label>
+    <label>Склад
+      <select name="warehouse_id" required>
+        {% for id, n in warehouses %}<option value="{{ id }}" {% if form.get('warehouse_id') == id|string %}selected{% endif %}>{{ n }}</option>{% endfor %}
+      </select></label>
+    <label>№ накладної <input name="invoice_number" required value="{{ form.get('invoice_number', '') }}" placeholder="ВН-0400"></label>
+    <label>Дата <input type="date" name="received_on" required value="{{ form.get('received_on', today.isoformat()) }}"></label>
+    <label>Прийняв
+      <select name="received_by">
+        {% for id, n in employees %}<option value="{{ id }}" {% if form.get('received_by') == id|string %}selected{% endif %}>{{ n }}</option>{% endfor %}
+      </select></label>
+  </div>
+  <table class="data items">
+    <thead><tr><th>#</th><th>Матеріал</th><th>Кількість</th><th>Ціна, грн</th><th>Дата виготовлення</th><th>№ партії (необов'язково)</th><th>Сертифікат</th></tr></thead>
+    <tbody>
+    {% for i in range(5) %}
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td><select name="material_{{ i }}"><option value="">—</option>
+          {% for id, n in materials %}<option value="{{ id }}" {% if form.get('material_' ~ i) == id|string %}selected{% endif %}>{{ n }}</option>{% endfor %}
+        </select></td>
+        <td><input name="qty_{{ i }}" inputmode="decimal" size="8" value="{{ form.get('qty_' ~ i, '') }}"></td>
+        <td><input name="price_{{ i }}" inputmode="decimal" size="8" value="{{ form.get('price_' ~ i, '') }}"></td>
+        <td><input type="date" name="manufactured_on_{{ i }}" value="{{ form.get('manufactured_on_' ~ i, '') }}"></td>
+        <td><input name="batch_code_{{ i }}" size="12" value="{{ form.get('batch_code_' ~ i, '') }}"></td>
+        <td><input name="certificate_no_{{ i }}" size="10" value="{{ form.get('certificate_no_' ~ i, '') }}"></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <button type="submit">Зареєструвати накладну</button>
+</form>
+{% endblock %}

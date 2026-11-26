@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Тести{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Протокол перевірок</h1>
+    <p class="muted">Файл <code>sql/09_tests.sql</code>. Очікувані значення розраховані на початкові дані:
+      після змін через інтерфейс спершу перерозгорніть базу.</p>
+  </div>
+  <div class="actions">
+    <form method="post"><button type="submit">Запустити тести</button></form>
+    <form method="post" action="{{ url_for('reset') }}"
+          onsubmit="return confirm('Видалити всі зміни і завантажити початкові дані?');">
+      <button type="submit" class="secondary">Перерозгорнути БД</button></form>
+  </div>
+</div>
+{% if results %}
+  {% set passed = results|selectattr('status', 'equalto', 'PASS')|list|length %}
+  <div class="flash {{ 'success' if passed == expected else 'error' }}">
+    Пройдено {{ passed }} з {{ expected }} · PostgreSQL {{ version }}
+  </div>
+  <div class="table-wrap">
+  <table class="data">
+    <thead><tr><th>Код</th><th>Статус</th><th>Перевірка</th><th>Очікуваний результат</th><th>Фактичний результат</th></tr></thead>
+    <tbody>
+    {% for r in results %}
+      <tr><td>{{ r.code }}</td>
+          <td><span class="badge {{ 's-ok' if r.status == 'PASS' else 's-expired' }}">{{ r.status }}</span></td>
+          <td>{{ r.name }}</td><td>{{ r.expected }}</td><td class="small">{{ r.actual }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% endif %}
+{% endblock %}

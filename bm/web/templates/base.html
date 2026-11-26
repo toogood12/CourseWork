@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ title or 'Облік будівельних матеріалів' }}{% endblock %} · БД варіант 166</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">▦</span>
+    <div>
+      <div class="brand-title">Облік будівельних матеріалів</div>
+      <div class="brand-sub">PostgreSQL · база «{{ dbname }}»</div>
+    </div>
+  </div>
+  <form class="role" method="post" action="{{ url_for('set_role') }}">
+    <label for="role">Роль сеансу</label>
+    <select id="role" name="role" onchange="this.form.submit()">
+      {% for key, text in role_labels.items() %}
+        <option value="{{ key }}" {% if key == current_role %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</header>
+<nav class="nav">
+  {% set ep = request.endpoint %}
+  <a href="{{ url_for('index') }}" class="{{ 'on' if ep == 'index' }}">Огляд</a>
+  <a href="{{ url_for('stock') }}" class="{{ 'on' if ep == 'stock' }}">Залишки</a>
+  <a href="{{ url_for('materials') }}" class="{{ 'on' if ep == 'materials' }}">Матеріали</a>
+  <a href="{{ url_for('batches') }}" class="{{ 'on' if ep == 'batches' }}">Партії</a>
+  <a href="{{ url_for('receipts') }}" class="{{ 'on' if ep in ('receipts', 'receipt_detail', 'receipt_new') }}">Надходження</a>
+  <a href="{{ url_for('issue') }}" class="{{ 'on' if ep == 'issue' }}">Видача</a>
+  <a href="{{ url_for('usages') }}" class="{{ 'on' if ep == 'usages' }}">Журнал</a>
+  <a href="{{ url_for('turnover') }}" class="{{ 'on' if ep == 'turnover' }}">Оборотна відомість</a>
+  <a href="{{ url_for('sites_report') }}" class="{{ 'on' if ep == 'sites_report' }}">Об'єкти</a>
+  <a href="{{ url_for('queries_list') }}" class="{{ 'on' if ep in ('queries_list', 'query_run') }}">SQL-запити</a>
+  <a href="{{ url_for('tests') }}" class="{{ 'on' if ep == 'tests' }}">Тести</a>
+  <a href="{{ url_for('audit') }}" class="{{ 'on' if ep == 'audit' }}">Аудит</a>
+</nav>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer>Курсова робота з дисципліни «Бази даних» · варіант 166 · КАІ, {{ today.year }}</footer>
+</body>
+</html>

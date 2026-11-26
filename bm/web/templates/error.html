@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Помилка{% endblock %}
+{% block content %}
+<h1>Помилка бази даних</h1>
+<div class="flash error">{{ message }}</div>
+<p class="muted">Повідомлення «permission denied» означає, що поточна роль не має права на цю дію.</p>
+<p><a href="{{ url_for('index') }}">← На головну</a></p>
+{% endblock %}

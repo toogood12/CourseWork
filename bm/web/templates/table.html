@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import data_table, filters_form %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ title }}</h1>
+    {% if subtitle %}<p class="muted">{{ subtitle }}</p>{% endif %}
+  </div>
+  {% if action %}<a class="button" href="{{ action[0] }}">{{ action[1] }}</a>{% endif %}
+</div>
+{{ filters_form(filters) }}
+{% if writeoff_form %}
+<form class="filters inline-action" method="post" action="{{ url_for('writeoff') }}"
+      onsubmit="return confirm('Списати всі прострочені залишки на обрану дату?');">
+  <strong>Списання прострочених залишків</strong>
+  <label>На дату <input type="date" name="on_date" value="{{ today.isoformat() }}" required></label>
+  <label>Оформив
+    <select name="employee_id">{% for id, n in employees %}<option value="{{ id }}">{{ n }}</option>{% endfor %}</select>
+  </label>
+  <button type="submit" class="secondary">CALL bm.write_off_expired</button>
+</form>
+{% endif %}
+{{ data_table(columns, rows, state_col=state_col, highlight=highlight, link_col=link_col,
+              link_endpoint=link_endpoint, delete_col=delete_col) }}
+{% endblock %}
